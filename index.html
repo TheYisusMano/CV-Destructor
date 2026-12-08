@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Arcano CV — Destructor de Entorno</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud-top">
+        <div class="brand">
+          <span class="brand-dot" id="status-dot"></span>
+          <div>
+            <h1>ARCANO CV</h1>
+            <p class="subtitle" id="status-text">Esperando cámara…</p>
+          </div>
+        </div>
+
+        <div class="telemetry">
+          <div class="pill">
+            <span class="pill-label">FPS</span>
+            <span class="pill-value" id="fps-value">--</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">OBJETOS</span>
+            <span class="pill-value" id="objects-value">0</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">DAÑO</span>
+            <span class="pill-value" id="damage-value">0%</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">GESTO</span>
+            <span class="pill-value" id="gesture-value">Inactivo</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="stage-wrap" id="stage-wrap">
+        <video id="webcam" playsinline muted autoplay></video>
+        <video id="screen-video" playsinline muted autoplay></video>
+        <input type="file" id="desktop-file-input" accept="image/*" hidden />
+        <canvas id="stage"></canvas>
+
+        <div class="live-gesture-bar hidden" id="live-gesture-bar">
+          <span class="gesture-chip" id="chip-palm">Palma · Bola</span>
+          <span class="gesture-chip" id="chip-laser">Índice · Láser</span>
+          <span class="gesture-chip" id="chip-fist">Puño · Detonar</span>
+        </div>
+
+        <div class="live-gesture-bar hidden" id="live-hammer-bar">
+          <span class="gesture-chip active" id="chip-hammer">Martillo · Baja rápido la mano, cierra el puño o haz clic para romper vidrio y tumbar apps</span>
+        </div>
+
+        <div class="desktop-setup-card hidden" id="desktop-setup-card">
+          <div class="badge">Modo Escritorio (Sin cámara en pantalla)</div>
+          <h3>Trae tu escritorio para destruir tus apps</h3>
+          <p class="lead">
+            No te verás en pantalla: solo aparecerán tus iconos/ventanas y tu mira de energía.
+          </p>
+          <div class="desktop-setup-actions">
+            <button class="btn-primary" id="btn-card-desktop-delay">
+              Capturar Escritorio (3s · Win+D)
+            </button>
+            <div class="desktop-secondary-row">
+              <button class="btn-control accent" id="btn-card-desktop-now">
+                Elegir Ventana Ya
+              </button>
+              <button class="btn-control" id="btn-card-desktop-upload">
+                Subir Imagen
+              </button>
+            </div>
+          </div>
+          <p class="hint-line">Tip rápido: toma un recorte con <strong>Win + Shift + S</strong> y pégalo con <strong>Ctrl + V</strong></p>
+        </div>
+
+        <div class="countdown-overlay hidden" id="countdown-overlay">
+          <div class="countdown-box">
+            <span class="countdown-number" id="countdown-number">3</span>
+            <p id="countdown-label">Sal del cuadro para capturar tu cuarto limpio…</p>
+          </div>
+        </div>
+
+        <div class="start-overlay" id="start-overlay">
+          <div class="start-card">
+            <div class="badge">WebGL + MediaPipe On-Device</div>
+            <h2>Destruye tu entorno o tu escritorio</h2>
+            <p class="lead">
+              Controla energía, rayos láser y ondas expansivas con tus manos en tiempo real.
+            </p>
+
+            <div class="choice-group">
+              <span class="choice-title">1. Escenario a destruir</span>
+              <div class="camera-choice">
+                <label class="choice-chip">
+                  <input type="radio" name="scene-mode" value="room" checked />
+                  <span>Mi Cuarto</span>
+                  <small>Cámara fija con oclusión</small>
+                </label>
+                <label class="choice-chip">
+                  <input type="radio" name="scene-mode" value="desktop" />
+                  <span>Mi Escritorio</span>
+                  <small>Solo tus apps, sin verte</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="choice-group">
+              <span class="choice-title">2. Cámara para tus manos</span>
+              <div class="camera-choice">
+                <label class="choice-chip">
+                  <input type="radio" name="camera-mode" value="user" checked />
+                  <span>Laptop / Frontal</span>
+                  <small>Vista espejo</small>
+                </label>
+                <label class="choice-chip">
+                  <input type="radio" name="camera-mode" value="environment" />
+                  <span>Teléfono / Trasera</span>
+                  <small>Vista POV</small>
+                </label>
+              </div>
+            </div>
+
+            <button class="btn-primary" id="btn-start">
+              Iniciar Cámara e IA
+            </button>
+
+            <div class="gesture-mini-grid">
+              <div><strong>Palma / Puño:</strong> Carga y detona energía</div>
+              <div><strong>Martillo:</strong> Rompe vidrio y tumba apps</div>
+              <div><strong>Solo índice:</strong> Rayo láser continuo</div>
+              <div><strong>Física real:</strong> Cada app/tarjeta cae y se parte</div>
+            </div>
+
+            <p class="error-banner hidden" id="error-banner"></p>
+          </div>
+        </div>
+
+        <aside class="help-popover hidden" id="help-popover">
+          <div class="help-header">
+            <strong>Guía rápida</strong>
+            <button class="btn-icon" id="btn-close-help" aria-label="Cerrar">✕</button>
+          </div>
+          <ul>
+            <li><strong>Modo Escritorio / Web:</strong> Captura tu pantalla, ventana o pega una foto de una web con <strong>Ctrl+V</strong>. Detecta iconos/tarjetas y la barra de tareas para que caigan y choquen arriba.</li>
+            <li><strong>Puños y Orbes:</strong> Palma abierta carga, puño/empuje lanza las apps completas con física real (y en el 2do golpe directo las quiebra). Con carga máxima estallan al instante.</li>
+            <li><strong>Láser (solo índice):</strong> Corta las apps, bloques u objetos por la mitad en 2 partes con bordes incandescentes.</li>
+            <li><strong>Martillo:</strong> Baja rápido, cierra el puño o haz clic para estallar el vidrio y partir el objeto/app directo en múltiples pedazos.</li>
+            <li><strong>Terremoto:</strong> Suelta todos los iconos o bloques de golpe.</li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="hud-bottom">
+        <div class="hud-cluster">
+          <div class="segmented-control" role="group" aria-label="Modo de escenario">
+            <button class="seg-btn active" id="btn-mode-room" disabled>Cuarto</button>
+            <button class="seg-btn" id="btn-mode-desktop" disabled>Escritorio</button>
+          </div>
+
+          <div class="segmented-control" role="group" aria-label="Herramienta activa">
+            <button class="seg-btn active" id="btn-tool-powers" disabled>Poderes</button>
+            <button class="seg-btn" id="btn-tool-hammer" disabled>Martillo</button>
+          </div>
+
+          <div class="action-group" id="room-actions">
+            <button class="btn-control accent" id="btn-capture" disabled>
+              Capturar Cuarto (3s)
+            </button>
+          </div>
+
+          <div class="action-group hidden" id="desktop-actions">
+            <button class="btn-control accent" id="btn-capture-desktop-delay" disabled>
+              Capturar (3s)
+            </button>
+            <button class="btn-control" id="btn-capture-desktop-now" disabled>
+              Ventana Ya
+            </button>
+            <button class="btn-control" id="btn-upload-desktop" disabled>
+              Subir / Ctrl+V
+            </button>
+            <label class="sensitivity-control" title="Ajustar sensibilidad de detección de iconos y bloques">
+              <span>Sens.</span>
+              <input type="range" id="sensitivity-slider" min="0" max="100" value="50" disabled />
+            </label>
+          </div>
+
+          <button class="btn-control warn" id="btn-earthquake" disabled>
+            Terremoto
+          </button>
+          <button class="btn-control" id="btn-repair" disabled>
+            Reparar
+          </button>
+        </div>
+
+        <div class="hud-cluster">
+          <button class="btn-control toggle active" id="btn-occlusion" disabled>
+            Oclusión: ON
+          </button>
+          <button class="btn-control toggle active" id="btn-skeleton" disabled>
+            Esqueleto: ON
+          </button>
+          <button class="btn-control toggle active" id="btn-audio">
+            Audio: ON
+          </button>
+          <button class="btn-control" id="btn-switch-cam" disabled>
+            Cámara
+          </button>
+          <button class="btn-control" id="btn-help" aria-label="Ayuda">
+            ?
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
